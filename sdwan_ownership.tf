@@ -25,6 +25,8 @@ locals {
     profile_names        = try([for name in entry.feature_profiles : tostring(name)], [])
     objects_mode         = try(coalesce(tostring(entry.policy_objects), "list"), "list")
     object_names         = try([for name in entry.policy_objects : tostring(name)], [])
+    tags_mode            = try(coalesce(tostring(entry.tags), "list"), "list")
+    tag_names            = try([for name in entry.tags : tostring(name)], [])
   } }
   # This state's entry key, or "" (unclaimed items have the owner "").
   local_set_key = var.local_set == null ? "" : var.local_set
@@ -83,6 +85,12 @@ locals {
   ]])
   policy_object_claim_keys = { for c in local.policy_object_claims : c.id => c.key... }
   policy_object_owner      = { for id, keys in local.policy_object_claim_keys : id => keys[0] }
+
+  # Tags: the names the routers carry. A tag is global unless an entry lists it; a listed tag must be
+  # carried only by the entry's routers and named only by its configuration groups (checks below).
+  model_tags = distinct(flatten([for router in local.routers : router.tags]))
+  tag_claims = { for c in flatten([for key, e in local.local_definitions : [for name in e.tag_names : { key = key, name = name }]]) : c.name => c.key... }
+  tag_owner  = { for name in local.model_tags : name => try(local.tag_claims[name][0], "") }
 
   # What this state manages: an unclaimed item with manage_global, a claimed one with its entry.
   owned_configuration_groups = [
@@ -145,7 +153,7 @@ locals {
 # Ownership checks (outputs.tf): computed from the whole data, so every state gives the same answer.
 locals {
   profile_user_owners = merge([for type, users in local.profile_users : { for name, owners in users : "${type}/${name}" => owners }]...)
-  ownership_bad_modes = [for key, e in local.local_definitions : key if !contains(["list", "exclusive", "none"], e.profiles_mode) || !contains(["list", "exclusive", "none"], e.objects_mode)]
+  ownership_bad_modes = [for key, e in local.local_definitions : key if !contains(["list", "exclusive", "none"], e.profiles_mode) || !contains(["list", "exclusive", "none"], e.objects_mode) || !contains(["list", "none"], e.tags_mode)]
   # A site item is an ID or "from-to" with from <= to; a single ID must be in the data (a range may
   # select no site yet); a site may be selected by one entry only.
   ownership_bad_sites       = flatten([for key, e in local.local_definitions : [for s in e.sites : "${s.raw} (${key})" if !try(s.from <= s.to, false)]])
@@ -160,12 +168,14 @@ locals {
     flatten([for key, e in local.local_definitions : [
       for name in e.object_names : "policy object ${name} (${key})" if !contains([for o in local.policy_objects_all : o.name], name)
     ]]),
+    [for name in keys(local.tag_claims) : "tag ${name} (no router carries it)" if !contains(local.model_tags, name)],
   )
   ownership_duplicate_claims = concat(
     [for name, keys in local.configuration_group_claims : "configuration group ${name} (${join(", ", keys)})" if length(keys) > 1],
     [for name, keys in local.policy_group_claims : "policy group ${name} (${join(", ", keys)})" if length(keys) > 1],
     [for id, keys in local.profile_claim_keys : "feature profile ${id} (${join(", ", keys)})" if length(keys) > 1],
     [for id, keys in local.policy_object_claim_keys : "policy object ${id} (${join(", ", keys)})" if length(keys) > 1],
+    [for name, keys in local.tag_claims : "tag ${name} (${join(", ", keys)})" if length(keys) > 1],
   )
   # A router may belong to one entry only: through its site, its configuration group or its policy group.
   ownership_router_conflicts = [
@@ -180,6 +190,12 @@ locals {
     [for id, owner in local.policy_object_owner : "policy object ${id} (${owner}) is used by ${join(", ", distinct([for o in local.policy_object_user_owners[id] : o == "" ? "a global profile" : "a profile of ${o}" if o != owner]))}"
     if length([for o in local.policy_object_user_owners[id] : o if o != owner]) > 0],
     [for id, owner in local.policy_object_owner : "policy object ${id} (${owner}) uses or is used by another policy object" if local.policy_object_linked[id]],
+    # A claimed tag lists every router that carries it, so they must all be the entry's routers; a
+    # configuration group that names it in device_tags must be claimed by the same entry.
+    [for name, owner in local.tag_owner : "tag ${name} (${owner}) is carried by ${join(", ", distinct([for r in local.routers : local.router_entry[r.chassis_id] == "" ? "a router of the global state (${r.chassis_id})" : "a router of ${local.router_entry[r.chassis_id]} (${r.chassis_id})" if contains(r.tags, name) && local.router_entry[r.chassis_id] != owner]))}"
+    if owner != "" && length([for r in local.routers : r if contains(r.tags, name) && local.router_entry[r.chassis_id] != owner]) > 0],
+    [for name, owner in local.tag_owner : "tag ${name} (${owner}) is named by ${join(", ", [for g in local.model_configuration_groups : local.configuration_group_owner[g.name] == "" ? "global configuration group ${g.name}" : "configuration group ${g.name} of ${local.configuration_group_owner[g.name]}" if contains([for t in try(g.device_tags, []) : t.name], name) && local.configuration_group_owner[g.name] != owner])}"
+    if owner != "" && length([for g in local.model_configuration_groups : g if contains([for t in try(g.device_tags, []) : t.name], name) && local.configuration_group_owner[g.name] != owner]) > 0],
   )
   # Scopes are global RBAC: what they list must be managed by the global state.
   ownership_scope_refs = flatten([for s in try(local.model.sdwan.scopes, []) : concat(

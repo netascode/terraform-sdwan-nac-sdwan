@@ -7506,32 +7506,38 @@ network_hierarchy_collector_security_logging_hsl_server:
   port: int(min=1, max=65535, required=False)
 network_hierarchy_group_l0:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   groups: list(include("network_hierarchy_group_l1"), required=False, primary_key="name")
   regions: list(include("network_hierarchy_region_l1"), required=False, primary_key="name")
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_group_l1:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   groups: list(include("network_hierarchy_group_l2"), required=False, primary_key="name")
   regions: list(include("network_hierarchy_region_l2"), required=False, primary_key="name")
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_group_l2:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_region_l0:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   groups: list(include("network_hierarchy_group_l1"), required=False, primary_key="name")
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_region_l1:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   groups: list(include("network_hierarchy_group_l2"), required=False, primary_key="name")
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_region_l2:
   name: regex('^[^&<>! \"]{1,128}$')
+  key: regex('^[^&<>! \"]{1,128}$', required=False)
   description: str(required=False)
   sites: list(include("network_hierarchy_site"), required=False, primary_key="name")
 network_hierarchy_site:
@@ -7541,7 +7547,7 @@ network_hierarchy_site:
   latitude: num(required=False)
   location: str(required=False)
   longitude: num(required=False)
-  site_id: int(min=1, max=4294967295, required=False)
+  site_id: int(min=1, max=4294967295)
 network_hierarchy_site_address:
   city: str(required=False)
   country: str(required=False)

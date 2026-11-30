@@ -26,6 +26,7 @@
   - adding `<key>_version` to an already deployed secret with an unchanged value sends nothing (no redeploy); removing it re-sends the feature and stores the secret in state again
   - a secret that also sets `<key>_variable` keeps using the variable
 - **BREAKING CHANGE**: raise minimum Terraform version to 1.11.0 (required by write-only attributes)
+- Add support for UX1 VPN ethernet PPOE Interface in transport side (`sdwan_vpn_interface_ethernet_pppoe_feature_template`)
 
 ## 1.5.1
 

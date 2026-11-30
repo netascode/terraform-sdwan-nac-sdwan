@@ -1,6 +1,8 @@
 resource "sdwan_tag" "tag" {
-  # Tags are global: a tag lists every router that carries it, whichever state deploys the router.
-  for_each    = { for tag in distinct(flatten([for router in try(local.routers, []) : router.tags])) : tag => tag if local.manage_global }
+  # A tag lists every router that carries it, whichever state deploys the router. The global state
+  # manages every tag no entry claims; a site/region state the tags its entry lists (all their
+  # routers and the groups naming them belong to the entry, see the ownership checks).
+  for_each    = { for tag, owner in local.tag_owner : tag => tag if owner == "" ? local.manage_global : owner == local.local_set_key }
   name        = each.value
   description = each.value
   devices = [

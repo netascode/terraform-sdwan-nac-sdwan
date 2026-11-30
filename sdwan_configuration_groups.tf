@@ -320,6 +320,9 @@ locals {
         try(interface.ipv4_tracker, null) == null ? [] : [sdwan_transport_wan_vpn_interface_cellular_feature_associate_tracker_feature.transport_wan_vpn_interface_cellular_feature_associate_tracker_feature["${profile.name}-wan_vpn-${interface.name}-tracker"].version],
         try(interface.ipv4_tracker_group, null) == null ? [] : [sdwan_transport_wan_vpn_interface_cellular_feature_associate_tracker_group_feature.transport_wan_vpn_interface_cellular_feature_associate_tracker_group_feature["${profile.name}-wan_vpn-${interface.name}-trackergroup"].version],
       ]],
+      try(profile.wan_vpn.dsl_ipoe_interfaces, null) == null ? [] : [for interface in try(profile.wan_vpn.dsl_ipoe_interfaces, []) : [
+        sdwan_transport_wan_vpn_interface_dsl_ipoe_feature.transport_wan_vpn_interface_dsl_ipoe_feature["${profile.name}-wan_vpn-${interface.name}"].version,
+      ]],
       try(profile.wan_vpn.ethernet_interfaces, null) == null ? [] : [for interface in try(profile.wan_vpn.ethernet_interfaces, []) : [
         sdwan_transport_wan_vpn_interface_ethernet_feature.transport_wan_vpn_interface_ethernet_feature["${profile.name}-wan_vpn-${interface.name}"].version,
         try(interface.ipv4_tracker, null) == null ? [] : [sdwan_transport_wan_vpn_interface_ethernet_feature_associate_tracker_feature.transport_wan_vpn_interface_ethernet_feature_associate_tracker_feature["${profile.name}-wan_vpn-${interface.name}-tracker"].version],

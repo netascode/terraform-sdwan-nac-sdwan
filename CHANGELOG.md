@@ -28,6 +28,7 @@
   - a secret that also sets `<key>_variable` keeps using the variable
 - **BREAKING CHANGE**: raise minimum Terraform version to 1.11.0 (required by write-only attributes)
 - Add support for UX1 VPN ethernet PPOE Interface in transport side (`sdwan_vpn_interface_ethernet_pppoe_feature_template`)
+- add support for WAN VPN DSL IPoE interfaces (`sdwan_transport_wan_vpn_interface_dsl_ipoe_feature`)
 
 ## 1.5.1
 

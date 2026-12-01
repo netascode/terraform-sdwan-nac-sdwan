@@ -107,7 +107,9 @@ resource "sdwan_configuration_group_devices" "configuration_group_devices" {
       # Keyed by name: a changed value shows only that variable in the plan.
       variables = try(length(router.device_variables) == 0, true) ? null : {
         for name, value in router.device_variables : (name == "region_id" ? "region-id" : name) => {
-          value      = try(tostring(value), null)
+          value = length(lookup(local.configuration_group_route_policy_variable_types[each.key], name, [])) == 0 ? try(tostring(value), null) : (
+            local.route_policy_ids[local.configuration_group_route_policy_variable_types[each.key][name][0]][local.configuration_group_route_policy_profiles[each.key][local.configuration_group_route_policy_variable_types[each.key][name][0]].name][tostring(value)]
+          )
           list_value = try(tolist(value), null)
         }
       }
@@ -120,6 +122,128 @@ resource "sdwan_configuration_group_devices" "configuration_group_devices" {
   ]
   # Certificate validity and the WAN edge list push come before the deploy.
   depends_on = [sdwan_tag.tag, sdwan_wan_edge_certificate_validate.wan_edge_certificate_validate, sdwan_send_wan_edge_list_to_controllers.send_wan_edge_list_to_controllers]
+  lifecycle {
+    precondition {
+      condition = alltrue([
+        for use in local.route_policy_variable_uses : use.group != each.key || (
+          length(local.configuration_group_route_policy_variable_types[use.group][use.variable]) == 1 &&
+          try(contains(local.route_policy_names[use.type][use.profile], use.policy), false)
+        )
+      ])
+      error_message = "Configuration group ${each.key} has invalid route-policy device variables: ${join(", ", [for use in local.route_policy_variable_uses : "${use.device}/${use.variable} (${use.type}/${use.profile}: ${use.policy == null ? "non-scalar value" : use.policy})" if use.group == each.key && (length(local.configuration_group_route_policy_variable_types[use.group][use.variable]) != 1 || !try(contains(local.route_policy_names[use.type][use.profile], use.policy), false))])}. Use a policy name in the assigned profile and distinct variable names across profile types."
+    }
+  }
+}
+
+locals {
+  # Register feature collections here when they expose route_policy_variable at the feature or
+  # redistributes level. Other paths require explicit extraction when their support is added.
+  route_policy_feature_collections = {
+    service_profiles   = ["ospf_features", "ospfv3_ipv4_features", "ospfv3_ipv6_features"]
+    transport_profiles = []
+  }
+  route_policy_variable_names_by_profile = {
+    for type, collections in local.route_policy_feature_collections : type => {
+      for profile in try(local.model_feature_profiles[type], []) : profile.name => toset(compact(flatten([
+        for collection in collections : [
+          for feature in try(profile[collection], []) : concat(
+            [try(feature.route_policy_variable, null)],
+            [for redistribute in try(feature.redistributes, []) : try(redistribute.route_policy_variable, null)]
+          )
+        ]
+      ])))
+    }
+  }
+  route_policy_names = {
+    for type in keys(local.route_policy_feature_collections) : type => {
+      for profile in try(local.model_feature_profiles[type], []) : profile.name => [
+        for policy in try(profile.route_policies, []) : policy.name
+      ]
+    }
+  }
+  configuration_group_profiles = {
+    for group_name in toset([for router in local.device_routers : router.configuration_group if router.configuration_group != null]) :
+    group_name => try(one([for group in local.model_configuration_groups : group if group.name == group_name]), {})
+  }
+  configuration_group_route_policy_profiles = {
+    for group_name, group in local.configuration_group_profiles : group_name => {
+      for attribute, type in { service_profile = "service_profiles", transport_profile = "transport_profiles" } : type => {
+        name                                   = try(group[attribute], null)
+        variables                              = try(local.route_policy_variable_names_by_profile[type][group[attribute]], toset([]))
+      }
+    }
+  }
+  configuration_group_route_policy_variable_types = {
+    for group_name, profiles in local.configuration_group_route_policy_profiles : group_name => {
+      for item in flatten([
+        for type, profile in profiles : [for name in profile.variables : { name = name, type = type }]
+      ]) : item.name => item.type...
+    }
+  }
+  route_policy_variable_uses = flatten([
+    for router in local.device_routers : [
+      for name, value in try({ for name, value in router.device_variables : name => value }, {}) : [
+        for type in lookup(local.configuration_group_route_policy_variable_types[router.configuration_group], name, []) : {
+          group    = router.configuration_group
+          device   = router.chassis_id
+          variable = name
+          type     = type
+          profile  = local.configuration_group_route_policy_profiles[router.configuration_group][type].name
+          policy   = try(tostring(value), null)
+        }
+      ] if !router.handover && router.configuration_group != null
+    ]
+  ])
+  external_route_policy_uses = {
+    for use in local.route_policy_variable_uses : jsonencode([use.type, use.profile, use.policy]) => use...
+    if try(contains(local.route_policy_names[use.type][use.profile], use.policy), false) &&
+    !contains([for profile in try(local.feature_profiles[use.type], []) : profile.name], use.profile)
+  }
+  external_route_policy_profiles = {
+    for type in keys(local.route_policy_feature_collections) : type => toset([
+      for uses in values(local.external_route_policy_uses) : uses[0].profile
+      if uses[0].type == type && !contains(local.profile_lookups[type], uses[0].profile)
+    ])
+  }
+}
+
+data "sdwan_service_feature_profile" "route_policy_lookup" {
+  for_each = local.external_route_policy_profiles.service_profiles
+  name     = each.key
+}
+
+data "sdwan_transport_feature_profile" "route_policy_lookup" {
+  for_each = local.external_route_policy_profiles.transport_profiles
+  name     = each.key
+}
+
+data "sdwan_service_route_policy_feature" "route_policy_lookup" {
+  for_each           = { for key, uses in local.external_route_policy_uses : key => uses[0] if uses[0].type == "service_profiles" }
+  feature_profile_id = try(local.profile_ids.service_profiles[each.value.profile], data.sdwan_service_feature_profile.route_policy_lookup[each.value.profile].id)
+  name               = each.value.policy
+}
+
+data "sdwan_transport_route_policy_feature" "route_policy_lookup" {
+  for_each           = { for key, uses in local.external_route_policy_uses : key => uses[0] if uses[0].type == "transport_profiles" }
+  feature_profile_id = try(local.profile_ids.transport_profiles[each.value.profile], data.sdwan_transport_feature_profile.route_policy_lookup[each.value.profile].id)
+  name               = each.value.policy
+}
+
+locals {
+  route_policy_ids = {
+    service_profiles = {
+      for profile in try(local.model_feature_profiles.service_profiles, []) : profile.name => merge(
+        { for policy in try(profile.route_policies, []) : policy.name => sdwan_service_route_policy_feature.service_route_policy_feature["${profile.name}-${policy.name}"].id if contains([for p in try(local.feature_profiles.service_profiles, []) : p.name], profile.name) },
+        { for key, uses in local.external_route_policy_uses : uses[0].policy => data.sdwan_service_route_policy_feature.route_policy_lookup[key].id if uses[0].type == "service_profiles" && uses[0].profile == profile.name }
+      )
+    }
+    transport_profiles = {
+      for profile in try(local.model_feature_profiles.transport_profiles, []) : profile.name => merge(
+        { for policy in try(profile.route_policies, []) : policy.name => sdwan_transport_route_policy_feature.transport_route_policy_feature["${profile.name}-${policy.name}"].id if contains([for p in try(local.feature_profiles.transport_profiles, []) : p.name], profile.name) },
+        { for key, uses in local.external_route_policy_uses : uses[0].policy => data.sdwan_transport_route_policy_feature.route_policy_lookup[key].id if uses[0].type == "transport_profiles" && uses[0].profile == profile.name }
+      )
+    }
+  }
 }
 
 locals {

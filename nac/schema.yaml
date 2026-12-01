@@ -7771,6 +7771,7 @@ network_hierarchy_collector_cflowd_server:
   bfd_metrics_export: bool(required=False)
   export_interval: int(min=1, max=86400, required=False)
   export_spread: bool(required=False)
+  source_interface: str(required=False)
   udp_port: int(min=1024, max=65535, required=False)
   vpn_id: int(min=0, max=65530)
 network_hierarchy_collector_cflowd_settings:

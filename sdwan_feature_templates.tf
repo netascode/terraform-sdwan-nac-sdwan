@@ -1971,7 +1971,7 @@ resource "sdwan_vpn_interface_ethernet_pppoe_feature_template" "vpn_interface_et
   dialer_tcp_mss_variable                    = try(each.value.dialer_tcp_mss_variable, null)
   tloc_extension                             = try(each.value.tloc_extension, null)
   tloc_extension_variable                    = try(each.value.tloc_extension_variable, null)
-  tracker                                    = try(each.value.tracker, null)
+  tracker                                    = try([each.value.tracker], null)
   tracker_variable                           = try(each.value.tracker_variable, null)
   shaping_rate                               = try(each.value.shaping_rate, null)
   shaping_rate_variable                      = try(each.value.shaping_rate_variable, null)

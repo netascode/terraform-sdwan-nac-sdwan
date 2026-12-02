@@ -1,3 +1,7 @@
+## 1.6.1
+
+- add WAN VPN DSL IPoE interfaces to the features that can be listed per device tag of a dual device configuration group (`device_tags.features`), so a DSL IPoE interface can be excluded from the other device
+
 ## 1.6.0 (unreleased)
 
 - **BREAKING CHANGE**: fix typo in service LAN VPN ethernet interface TrustSec attributes: `trustsec_enable_enforced_propogation` → `trustsec_enable_enforced_propagation`, `trustsec_enable_sgt_propogation` → `trustsec_enable_sgt_propagation`, `trustsec_propogate` → `trustsec_propagate`

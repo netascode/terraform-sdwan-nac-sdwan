@@ -336,10 +336,14 @@ module "sdwan" {
 | [sdwan_policy_object_feature_profile_parcels.system_app_list](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/policy_object_feature_profile_parcels) | data source |
 | [sdwan_policy_object_feature_profile_parcels.system_data_prefix](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/policy_object_feature_profile_parcels) | data source |
 | [sdwan_service_feature_profile.lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/service_feature_profile) | data source |
+| [sdwan_service_feature_profile.route_policy_lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/service_feature_profile) | data source |
+| [sdwan_service_route_policy_feature.route_policy_lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/service_route_policy_feature) | data source |
 | [sdwan_sig_security_feature_profile.lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/sig_security_feature_profile) | data source |
 | [sdwan_sse_feature_profile.lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/sse_feature_profile) | data source |
 | [sdwan_system_feature_profile.lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/system_feature_profile) | data source |
 | [sdwan_transport_feature_profile.lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/transport_feature_profile) | data source |
+| [sdwan_transport_feature_profile.route_policy_lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/transport_feature_profile) | data source |
+| [sdwan_transport_route_policy_feature.route_policy_lookup](https://registry.terraform.io/providers/CiscoDevNet/sdwan/latest/docs/data-sources/transport_route_policy_feature) | data source |
 
 ## Modules
 

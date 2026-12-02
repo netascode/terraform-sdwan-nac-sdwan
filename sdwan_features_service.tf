@@ -1791,12 +1791,14 @@ resource "sdwan_service_routing_ospf_feature" "service_routing_ospf_feature" {
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     nat_dia                       = try(redistribute.dia, null)
     nat_dia_variable              = try("{{${redistribute.dia_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
@@ -1896,12 +1898,14 @@ resource "sdwan_service_routing_ospfv3_ipv4_feature" "service_routing_ospfv3_ipv
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     nat_dia                       = try(redistribute.nat_dia, null)
     nat_dia_variable              = try("{{${redistribute.nat_dia_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
@@ -1998,10 +2002,12 @@ resource "sdwan_service_routing_ospfv3_ipv6_feature" "service_routing_ospfv3_ipv
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]

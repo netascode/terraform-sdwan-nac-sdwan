@@ -372,6 +372,12 @@ locals {
           }
         },
         {
+          for feature in try(profile.wan_vpn.dsl_ipoe_interfaces, []) : feature.name => {
+            parcel_id   = sdwan_transport_wan_vpn_interface_dsl_ipoe_feature.transport_wan_vpn_interface_dsl_ipoe_feature["${profile.name}-wan_vpn-${feature.name}"].id
+            parcel_type = "wan/vpn/interface/dsl-ipoe"
+          }
+        },
+        {
           for feature in try(profile.wan_vpn.ethernet_interfaces, []) : feature.name => try(feature.port_channel_member_interface, false) == false ? {
             parcel_id   = sdwan_transport_wan_vpn_interface_ethernet_feature.transport_wan_vpn_interface_ethernet_feature["${profile.name}-wan_vpn-${feature.name}"].id
             parcel_type = "wan/vpn/interface/ethernet"

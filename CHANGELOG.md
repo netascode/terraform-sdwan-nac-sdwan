@@ -1,35 +1,34 @@
 ## 1.6.0 (unreleased)
 
-- **BREAKING CHANGE**: fix typo in service LAN VPN ethernet interface TrustSec attributes: `trustsec_enable_enforced_propogation` → `trustsec_enable_enforced_propagation`, `trustsec_enable_sgt_propogation` → `trustsec_enable_sgt_propagation`, `trustsec_propogate` → `trustsec_propagate`
-
-- add support for SIG security feature profile (`sdwan_sig_security_feature_profile`) and SIG feature (`sdwan_sig_feature`)
-- `sdwan_attach_feature_device_template`: devices keyed by chassis ID, so adding, removing or changing one router shows only that router in the plan (requires the provider version with `devices` as a map)
-- **BREAKING CHANGE**: network hierarchy sites are keyed by `site_id` and nested groups and regions by their `key` (defaults to `name`), so existing network hierarchy resources must be moved in the Terraform state (`moved` blocks) before the first apply; `site_id` is now required on network hierarchy sites
-- add optional `key` to network hierarchy groups and regions, to rename them in place
-- fix renaming network hierarchy sites, groups and regions, or moving them under another parent at the same level, failing on apply
-- add support for WAN Edge certificate management (`sdwan_wan_edge_certificate_validate` and `sdwan_send_wan_edge_list_to_controllers`)
-- fix `sdwan_cisco_vpn_feature_template` failing to plan with `Inconsistent conditional result types` when `ipv4_dns_hosts` or `ipv6_dns_hosts` mix hosts defined with `hostname` and with `hostname_variable`
 - **BREAKING CHANGE**: device association, variables and deploy move from `sdwan_configuration_group` / `sdwan_policy_group` to `sdwan_configuration_group_devices` / `sdwan_policy_group_devices` (one per group with routers; provider 0.12.0). An existing state upgrades in place: the new resources adopt the devices already on their groups and deploy only devices that are out of date or whose variables changed
-- configuration groups track only the policy objects their system, transport and service profiles reference, so a change to an object redeploys only the groups that use it
-- add the transport OSPF feature and its WAN VPN association to the configuration group versions, so a change to them deploys in the same apply
+- **BREAKING CHANGE**: network hierarchy sites are keyed by `site_id` and nested groups and regions by their `key` (defaults to `name`), so existing network hierarchy resources must be moved in the Terraform state (`moved` blocks) before the first apply; `site_id` is now required on network hierarchy sites
+- **BREAKING CHANGE**: fix typo in service LAN VPN ethernet interface TrustSec attributes: `trustsec_enable_enforced_propogation` → `trustsec_enable_enforced_propagation`, `trustsec_enable_sgt_propogation` → `trustsec_enable_sgt_propagation`, `trustsec_propogate` → `trustsec_propagate`
+- **BREAKING CHANGE**: raise minimum Terraform and OpenTofu version to 1.11.0 (required by write-only attributes)
+- add support for SIG security feature profile (`sdwan_sig_security_feature_profile`) and SIG feature (`sdwan_sig_feature`)
+- add support for WAN VPN DSL IPoE interfaces (`sdwan_transport_wan_vpn_interface_dsl_ipoe_feature`)
+- add support for UX 1.0 ethernet PPPoE interface feature template (`sdwan_vpn_interface_ethernet_pppoe_feature_template`) in the transport side
+- add support for WAN Edge certificate management (`sdwan_wan_edge_certificate_validate` and `sdwan_send_wan_edge_list_to_controllers`). The validity is set by the state that deploys the router; only the global state pushes the WAN edge list, also when SD-WAN Manager reports the controllers out of sync
+- add support for `source_interface` on network hierarchy cflowd collectors (SD-WAN Manager 20.18.1+)
 - add `manage_global`, `local_set` and `ownership` inputs to split a deployment into one global state and site/region states that load the same data. `ownership.local_definitions` lists, per site/region state, its sites and the groups, feature profiles and policy objects it manages; the global state manages the rest. A state reads what it references but doesn't manage from SD-WAN Manager by name, and the plan fails on claims that a global item, a scope or another entry would use
 - add `tags` to the `ownership` entries: a site/region state can manage the tags that only its routers carry and only its configuration groups name (for example the device tags of a dual-device group it claims on SD-WAN Manager 20.15, so a new router needs no global apply); other tags stay with the global state
 - add `handover_sites` input: hand the routers of the listed sites over to another state without releasing them from their groups (`retain_devices`), so they are not redeployed
 - add `ownership` and `nac_test_scope` outputs: what a state manages, and the scope for running nac-test per state
-- read the policy object profile and its objects from SD-WAN Manager when configuration groups name a profile that the data doesn't define (shared definitions kept in another repository)
-- read QoS forwarding classes that the data doesn't define from SD-WAN Manager by name
-- WAN edge certificate validity is set by the state that deploys the router; only the global state pushes the WAN edge list, also when SD-WAN Manager reports the controllers out of sync
-- fix route policies (service and transport), BGP neighbour prefix lists and system IPv6 device access policies planning a policy object reference as null when the named object can't be resolved: the plan now fails, naming the object
-- add write-only support for secrets of UX 2.0 features and cloud provider settings (provider 0.12.0, Terraform 1.11+): a write-only secret is sent through the provider's `<attr>_wo` / `<attr>_wo_version` pair and is never stored in Terraform state
+- warn in a split state when a topology profile, or a global application priority profile or security zone, names a LAN VPN of a claimed service profile (SD-WAN Manager resolves the names when it deploys them and leaves out a VPN that doesn't exist yet)
+- add write-only support for secrets of UX 2.0 features and cloud provider settings (provider 0.12.0): a write-only secret is sent through the provider's `<attr>_wo` / `<attr>_wo_version` pair and is never stored in Terraform state
   - opt in per secret by adding `<key>_version` next to the secret in the data model, e.g. `password_version: 1` next to `password`; secrets without it keep the existing behavior (stored in state)
   - to rotate, change the value and increment `<key>_version` (e.g. `password_version: 2`). A changed value without a new version is not sent
   - changing `<key>_version` (up or down) always re-sends the feature and redeploys its configuration group, even if the value is unchanged
   - adding `<key>_version` to an already deployed secret with an unchanged value sends nothing (no redeploy); removing it re-sends the feature and stores the secret in state again
   - a secret that also sets `<key>_variable` keeps using the variable
-- **BREAKING CHANGE**: raise minimum Terraform version to 1.11.0 (required by write-only attributes)
-- Add support for UX1 VPN ethernet PPOE Interface in transport side (`sdwan_vpn_interface_ethernet_pppoe_feature_template`)
-- add support for WAN VPN DSL IPoE interfaces (`sdwan_transport_wan_vpn_interface_dsl_ipoe_feature`)
-- add support for `source_interface` on network hierarchy cflowd collectors (SD-WAN Manager 20.18.1+)
+- add optional `key` to network hierarchy groups and regions, to rename them in place
+- read the policy object profile and its objects from SD-WAN Manager when configuration groups name a profile that the data doesn't define (shared definitions kept in another repository)
+- read QoS forwarding classes that the data doesn't define from SD-WAN Manager by name
+- configuration groups track only the policy objects their system, transport and service profiles reference, so a change to an object redeploys only the groups that use it
+- add the transport OSPF feature and its WAN VPN association to the configuration group versions, so a change to them deploys in the same apply
+- key the devices of `sdwan_attach_feature_device_template` by chassis ID (provider 0.12.0), so adding, removing or changing one router shows only that router in the plan
+- fix renaming network hierarchy sites, groups and regions, or moving them under another parent at the same level, failing on apply
+- fix `sdwan_cisco_vpn_feature_template` failing to plan with `Inconsistent conditional result types` when `ipv4_dns_hosts` or `ipv6_dns_hosts` mix hosts defined with `hostname` and with `hostname_variable`
+- fix route policies (service and transport), BGP neighbor prefix lists and system IPv6 device access policies planning a policy object reference as null when the named object can't be resolved: the plan now fails, naming the object
 
 ## 1.5.1
 

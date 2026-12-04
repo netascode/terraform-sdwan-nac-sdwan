@@ -203,4 +203,50 @@ locals {
     [for name in try(s.feature_profiles, []) : "scope ${s.name} lists feature profile ${name} (${join(", ", distinct([for id, owner in local.profile_owner : owner if split("/", id)[1] == name]))})"
     if length([for id, owner in local.profile_owner : id if split("/", id)[1] == name]) > 0],
   )])
+
+  # LAN VPN name => owners of the service profiles that define it ("" for the global state).
+  lan_vpn_owners = { for r in flatten([
+    for p in try(local.model_feature_profiles.service_profiles, []) : [
+      for v in try(p.lan_vpns, []) : { vpn = v.name, owner = lookup(local.profile_owner, "service_profiles/${p.name}", "") }
+    ]
+  ]) : r.vpn => r.owner... }
+  # Topologies that name a LAN VPN of a claimed service profile.
+  topology_local_vpn_refs = flatten([for p in try(local.model_feature_profiles.topology_profiles, []) : [
+    for name in distinct(concat(
+      flatten([for m in try(p.mesh_policies, []) : try(m.lan_vpn_names, [])]),
+      flatten([for h in try(p.hub_spoke_policies, []) : try(h.lan_vpn_names, [])]),
+      flatten([for c in try(p.custom_policies, []) : [for s in try(c.sequences, []) :
+      concat(try(s.match_entries.lan_vpn_names, []), try(s.action_entries.export_to_lan_vpn_names, []))]]),
+    )) : "topology profile ${p.name} names LAN VPN ${name} of ${join(", ", distinct([for o in local.lan_vpn_owners[name] : o if o != ""]))}"
+    if length([for o in lookup(local.lan_vpn_owners, name, []) : o if o != ""]) > 0
+  ]])
+  # Unclaimed application priority profiles and security zones that name a LAN VPN of a claimed
+  # service profile.
+  global_policy_vpn_refs = concat(
+    flatten([for p in try(local.model_feature_profiles.application_priority_profiles, []) : [
+      for name in distinct(flatten([for t in try(p.traffic_policies, []) : try(t.vpns, [])])) :
+      "application priority profile ${p.name} names LAN VPN ${name} of ${join(", ", distinct([for o in local.lan_vpn_owners[name] : o if o != ""]))}"
+      if length([for o in lookup(local.lan_vpn_owners, name, []) : o if o != ""]) > 0
+    ] if lookup(local.profile_owner, "application_priority_profiles/${p.name}", "") == ""]),
+    flatten([for z in try(local.model_policy_object_profile.security_zones, []) : [
+      for name in distinct(try(z.vpns, [])) :
+      "security zone ${z.name} names LAN VPN ${name} of ${join(", ", distinct([for o in local.lan_vpn_owners[name] : o if o != ""]))}"
+      if length([for o in lookup(local.lan_vpn_owners, name, []) : o if o != ""]) > 0
+    ] if lookup(local.policy_object_owner, "security_zones/${z.name}", "") == ""]),
+  )
+}
+
+# Warnings only: SD-WAN Manager resolves LAN VPN names at deploy and drops unknown ones silently.
+check "topologies_name_local_vpns" {
+  assert {
+    condition     = length(local.topology_local_vpn_refs) == 0
+    error_message = "Topologies name LAN VPNs of site/region service profiles. SD-WAN Manager resolves the names when the topology is activated from the global state, and leaves out a VPN that doesn't exist yet: create or rename such a VPN in its site/region state first, then change the topology (or activate the topology again after the site/region apply). ${join("; ", local.topology_local_vpn_refs)}."
+  }
+}
+
+check "global_policies_name_local_vpns" {
+  assert {
+    condition     = length(local.global_policy_vpn_refs) == 0
+    error_message = "Global policies name LAN VPNs of site/region service profiles. SD-WAN Manager includes such a VPN only when the policy group is deployed after the VPN exists, and leaves an unknown name out silently: keep these service profiles global, or claim the policy and its policy group with them. ${join("; ", local.global_policy_vpn_refs)}."
+  }
 }

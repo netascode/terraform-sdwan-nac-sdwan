@@ -20,6 +20,7 @@ sdwan:
   settings: include("settings", required=False)
   topology_groups: list(include("topology_group"), required=False, primary_key="name")
   scopes: list(include("scope"), required=False, primary_key="name")
+  user_group_roles: list(include("user_group_role"), required=False, primary_key="name")
 application_catalog:
   custom_applications: list(include("application_catalog_custom_application"), required=False, primary_key="name")
 application_catalog_custom_application:
@@ -8052,3 +8053,11 @@ scope:
   network_hierarchy_nodes: list(regex('^[^&<>! \"]{1,128}$'), required=False)
   security_policies: list(regex('^[^&<>! \"]{1,128}$'), required=False)
   users: list(regex('^[^&<>! \"]{1,128}$'), required=False)
+user_group_role:
+  name: str(min=1, max=64)
+  description: str(required=False)
+  max_user_sessions: int(min=1, max=255, required=False)
+  tasks: list(include("user_group_role_task"), required=False, primary_key="feature")
+user_group_role_task:
+  feature: str()
+  permission: enum("deny", "read", "write")

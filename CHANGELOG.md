@@ -1,9 +1,10 @@
-## 1.6.0 (unreleased)
+## 1.6.0
 
 - **BREAKING CHANGE**: device association, variables and deploy move from `sdwan_configuration_group` / `sdwan_policy_group` to `sdwan_configuration_group_devices` / `sdwan_policy_group_devices` (one per group with routers; provider 0.12.0). An existing state upgrades in place: the new resources adopt the devices already on their groups and deploy only devices that are out of date or whose variables changed
 - **BREAKING CHANGE**: network hierarchy sites are keyed by `site_id` and nested groups and regions by their `key` (defaults to `name`), so existing network hierarchy resources must be moved in the Terraform state (`moved` blocks) before the first apply; `site_id` is now required on network hierarchy sites
 - **BREAKING CHANGE**: fix typo in service LAN VPN ethernet interface TrustSec attributes: `trustsec_enable_enforced_propogation` → `trustsec_enable_enforced_propagation`, `trustsec_enable_sgt_propogation` → `trustsec_enable_sgt_propagation`, `trustsec_propogate` → `trustsec_propagate`
 - **BREAKING CHANGE**: raise minimum Terraform and OpenTofu version to 1.11.0 (required by write-only attributes)
+- add WAN VPN DSL IPoE interfaces to the features that can be listed per device tag of a dual device configuration group (`device_tags.features`), so a DSL IPoE interface can be excluded from the other device
 - add support for SIG security feature profile (`sdwan_sig_security_feature_profile`) and SIG feature (`sdwan_sig_feature`)
 - add support for WAN VPN DSL IPoE interfaces (`sdwan_transport_wan_vpn_interface_dsl_ipoe_feature`)
 - add support for UX 1.0 ethernet PPPoE interface feature template (`sdwan_vpn_interface_ethernet_pppoe_feature_template`) in the transport side

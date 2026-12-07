@@ -17,7 +17,7 @@ variable "model" {
 }
 
 variable "manage_global" {
-  description = "Manage everything that no entry of `ownership` claims: settings, network hierarchy, custom applications, the policy object profile and its objects, feature profiles and their features, configuration and policy groups, tags, topology, scopes and classic (feature and device templates, their attachments and classic policies), and deploy every router that belongs to no entry. `true` for a single state and for the global state of a split deployment; `false` for a site/region state, which manages only what its `local_set` entry claims and reads the rest from SD-WAN Manager by name."
+  description = "Manage everything that no entry of `ownership` claims: settings, network hierarchy, custom applications, the policy object profile and its objects, feature profiles and their features, configuration and policy groups, tags, topology, scopes, user group roles and classic (feature and device templates, their attachments and classic policies), and deploy every router that belongs to no entry. `true` for a single state and for the global state of a split deployment; `false` for a site/region state, which manages only what its `local_set` entry claims and reads the rest from SD-WAN Manager by name."
   type        = bool
   default     = true
   nullable    = false

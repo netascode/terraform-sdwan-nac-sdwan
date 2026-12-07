@@ -13,6 +13,7 @@ locals {
   network_hierarchy      = { for k, v in try(local.model.sdwan.network_hierarchy, {}) : k => v if local.manage_global }
   policy_groups          = local.owned_policy_groups
   scopes                 = [for s in try(local.model.sdwan.scopes, []) : s if local.manage_global]
+  user_group_roles       = [for r in try(local.model.sdwan.user_group_roles, []) : r if local.manage_global]
   settings               = { for k, v in try(local.model.sdwan.settings, {}) : k => v if local.manage_global }
   topology_groups        = [for g in try(local.model.sdwan.topology_groups, []) : g if local.manage_global]
   device_type_map = {

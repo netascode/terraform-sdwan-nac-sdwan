@@ -67,7 +67,7 @@ output "ownership" {
 }
 
 output "nac_test_scope" {
-  description = "What this state manages, for running nac-test per state: whether it manages the global blocks (settings, hierarchy, topology, tags, scopes, classic), and the names of the configuration groups, policy groups, feature profiles, policy objects and tags it manages, plus the sites and routers its device resources deploy. Written to a data file under the key `nac_test_scope`, it lets the test templates render only this state's objects."
+  description = "What this state manages, for running nac-test per state: whether it manages the global blocks (settings, hierarchy, topology, tags, scopes, user group roles, classic), and the names of the configuration groups, policy groups, feature profiles, policy objects and tags it manages, plus the sites and routers its device resources deploy. Written to a data file under the key `nac_test_scope`, it lets the test templates render only this state's objects."
   value = {
     manage_global         = local.manage_global
     policy_object_profile = local.manage_global && local.policy_object_profile_in_data
@@ -78,9 +78,10 @@ output "nac_test_scope" {
       for type, objects in try(local.feature_profiles.policy_object_profile, {}) : type => sort([for o in objects : o.name])
       if !contains(local.policy_object_profile_fields, type) && length(objects) > 0
     }
-    tags    = sort([for name, owner in local.tag_owner : name if owner == "" ? local.manage_global : owner == local.local_set_key])
-    scopes  = sort([for s in local.scopes : s.name])
-    sites   = sort(distinct([for router in local.device_routers : tostring(router.site_id) if !router.handover]))
-    routers = sort([for router in local.device_routers : router.chassis_id if !router.handover])
+    tags             = sort([for name, owner in local.tag_owner : name if owner == "" ? local.manage_global : owner == local.local_set_key])
+    scopes           = sort([for s in local.scopes : s.name])
+    user_group_roles = sort([for r in local.user_group_roles : r.name])
+    sites            = sort(distinct([for router in local.device_routers : tostring(router.site_id) if !router.handover]))
+    routers          = sort([for router in local.device_routers : router.chassis_id if !router.handover])
   }
 }

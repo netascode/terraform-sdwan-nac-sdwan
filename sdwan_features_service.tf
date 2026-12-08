@@ -355,11 +355,13 @@ resource "sdwan_service_routing_eigrp_feature" "service_routing_eigrp_feature" {
     key_string_variable   = try("{{${key.key_string_variable}}}", null)
   }]
   redistributes = try(length(each.value.eigrp.redistributes) == 0, true) ? null : [for redistribute in each.value.eigrp.redistributes : {
-    protocol          = try(redistribute.protocol, null)
-    protocol_variable = try("{{${redistribute.protocol_variable}}}", null)
-    route_policy_id   = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    protocol                 = try(redistribute.protocol, null)
+    protocol_variable        = try("{{${redistribute.protocol_variable}}}", null)
+    route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable = try("{{${redistribute.route_policy_variable}}}", null)
   }]
-  route_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.eigrp.route_policy}"].id, null)
+  route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.eigrp.route_policy}"].id, null)
+  route_policy_id_variable = try("{{${each.value.eigrp.route_policy_variable}}}", null)
 }
 
 resource "sdwan_service_ipv4_acl_feature" "service_ipv4_acl_feature" {

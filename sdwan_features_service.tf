@@ -45,9 +45,11 @@ resource "sdwan_service_routing_bgp_feature" "service_routing_bgp_feature" {
     address_families = try(length(neighbor.address_families) == 0, true) ? null : [for address_family in neighbor.address_families : {
       family_type                                     = address_family.family_type
       in_route_policy_id                              = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${address_family.route_policy_in}"].id, null)
+      in_route_policy_id_variable                     = try("{{${address_family.route_policy_in_variable}}}", null)
       max_number_of_prefixes                          = try(address_family.maximum_prefixes_number, null)
       max_number_of_prefixes_variable                 = try("{{${address_family.maximum_prefixes_number_variable}}}", null)
       out_route_policy_id                             = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${address_family.route_policy_out}"].id, null)
+      out_route_policy_id_variable                    = try("{{${address_family.route_policy_out_variable}}}", null)
       policy_type                                     = try(address_family.maximum_prefixes_reach_policy, local.defaults.sdwan.feature_profiles.service_profiles.bgp_features.ipv4_neighbors.address_families.maximum_prefixes_reach_policy)
       restart_interval                                = try(address_family.maximum_prefixes_restart_interval, null)
       restart_interval_variable                       = try("{{${address_family.maximum_prefixes_restart_interval_variable}}}", null)
@@ -108,12 +110,14 @@ resource "sdwan_service_routing_bgp_feature" "service_routing_bgp_feature" {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
-  ipv4_table_map_filter          = try(each.value.bgp.ipv4_table_map_filter, null)
-  ipv4_table_map_filter_variable = try("{{${each.value.bgp.ipv4_table_map_filter_variable}}}", null)
-  ipv4_table_map_route_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.bgp.ipv4_table_map_route_policy}"].id, null)
+  ipv4_table_map_filter                   = try(each.value.bgp.ipv4_table_map_filter, null)
+  ipv4_table_map_filter_variable          = try("{{${each.value.bgp.ipv4_table_map_filter_variable}}}", null)
+  ipv4_table_map_route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.bgp.ipv4_table_map_route_policy}"].id, null)
+  ipv4_table_map_route_policy_id_variable = try("{{${each.value.bgp.ipv4_table_map_route_policy_variable}}}", null)
   ipv6_aggregate_addresses = try(length(each.value.bgp.ipv6_aggregate_addresses) == 0, true) ? null : [for a in each.value.bgp.ipv6_aggregate_addresses : {
     aggregate_prefix          = try(a.prefix, null)
     aggregate_prefix_variable = try("{{${a.prefix_variable}}}", null)
@@ -130,9 +134,11 @@ resource "sdwan_service_routing_bgp_feature" "service_routing_bgp_feature" {
     address_families = try(length(neighbor.address_families) == 0, true) ? null : [for address_family in neighbor.address_families : {
       family_type                                     = address_family.family_type
       in_route_policy_id                              = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${address_family.route_policy_in}"].id, null)
+      in_route_policy_id_variable                     = try("{{${address_family.route_policy_in_variable}}}", null)
       max_number_of_prefixes                          = try(address_family.maximum_prefixes_number, null)
       max_number_of_prefixes_variable                 = try("{{${address_family.maximum_prefixes_number_variable}}}", null)
       out_route_policy_id                             = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${address_family.route_policy_out}"].id, null)
+      out_route_policy_id_variable                    = try("{{${address_family.route_policy_out_variable}}}", null)
       policy_type                                     = try(address_family.maximum_prefixes_reach_policy, local.defaults.sdwan.feature_profiles.service_profiles.bgp_features.ipv6_neighbors.address_families.maximum_prefixes_reach_policy)
       restart_interval                                = try(address_family.maximum_prefixes_restart_interval, null)
       restart_interval_variable                       = try("{{${address_family.maximum_prefixes_restart_interval_variable}}}", null)
@@ -191,26 +197,28 @@ resource "sdwan_service_routing_bgp_feature" "service_routing_bgp_feature" {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
-  ipv6_table_map_filter          = try(each.value.bgp.ipv6_table_map_filter, null)
-  ipv6_table_map_filter_variable = try("{{${each.value.bgp.ipv6_table_map_filter_variable}}}", null)
-  ipv6_table_map_route_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.bgp.ipv6_table_map_route_policy}"].id, null)
-  keepalive_time                 = try(each.value.bgp.keepalive_time, null)
-  keepalive_time_variable        = try("{{${each.value.bgp.keepalive_time_variable}}}", null)
-  local_routes_distance          = try(each.value.bgp.local_routes_distance, null)
-  local_routes_distance_variable = try("{{${each.value.bgp.local_routes_distance_variable}}}", null)
-  missing_med_as_worst           = try(each.value.bgp.missing_med_as_worst, null)
-  missing_med_as_worst_variable  = try("{{${each.value.bgp.missing_med_as_worst_variable}}}", null)
-  multipath_relax                = try(each.value.bgp.multipath_relax, null)
-  multipath_relax_variable       = try("{{${each.value.bgp.multipath_relax_variable}}}", null)
-  propagate_as_path              = try(each.value.bgp.propagate_as_path, null)
-  propagate_as_path_variable     = try("{{${each.value.bgp.propagate_as_path_variable}}}", null)
-  propagate_community            = try(each.value.bgp.propagate_community, null)
-  propagate_community_variable   = try("{{${each.value.bgp.propagate_community_variable}}}", null)
-  router_id                      = try(each.value.bgp.router_id, null)
-  router_id_variable             = try("{{${each.value.bgp.router_id_variable}}}", null)
+  ipv6_table_map_filter                   = try(each.value.bgp.ipv6_table_map_filter, null)
+  ipv6_table_map_filter_variable          = try("{{${each.value.bgp.ipv6_table_map_filter_variable}}}", null)
+  ipv6_table_map_route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.bgp.ipv6_table_map_route_policy}"].id, null)
+  ipv6_table_map_route_policy_id_variable = try("{{${each.value.bgp.ipv6_table_map_route_policy_variable}}}", null)
+  keepalive_time                          = try(each.value.bgp.keepalive_time, null)
+  keepalive_time_variable                 = try("{{${each.value.bgp.keepalive_time_variable}}}", null)
+  local_routes_distance                   = try(each.value.bgp.local_routes_distance, null)
+  local_routes_distance_variable          = try("{{${each.value.bgp.local_routes_distance_variable}}}", null)
+  missing_med_as_worst                    = try(each.value.bgp.missing_med_as_worst, null)
+  missing_med_as_worst_variable           = try("{{${each.value.bgp.missing_med_as_worst_variable}}}", null)
+  multipath_relax                         = try(each.value.bgp.multipath_relax, null)
+  multipath_relax_variable                = try("{{${each.value.bgp.multipath_relax_variable}}}", null)
+  propagate_as_path                       = try(each.value.bgp.propagate_as_path, null)
+  propagate_as_path_variable              = try("{{${each.value.bgp.propagate_as_path_variable}}}", null)
+  propagate_community                     = try(each.value.bgp.propagate_community, null)
+  propagate_community_variable            = try("{{${each.value.bgp.propagate_community_variable}}}", null)
+  router_id                               = try(each.value.bgp.router_id, null)
+  router_id_variable                      = try("{{${each.value.bgp.router_id_variable}}}", null)
 }
 
 resource "sdwan_service_dhcp_server_feature" "service_dhcp_server_feature" {
@@ -347,11 +355,13 @@ resource "sdwan_service_routing_eigrp_feature" "service_routing_eigrp_feature" {
     key_string_variable   = try("{{${key.key_string_variable}}}", null)
   }]
   redistributes = try(length(each.value.eigrp.redistributes) == 0, true) ? null : [for redistribute in each.value.eigrp.redistributes : {
-    protocol          = try(redistribute.protocol, null)
-    protocol_variable = try("{{${redistribute.protocol_variable}}}", null)
-    route_policy_id   = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    protocol                 = try(redistribute.protocol, null)
+    protocol_variable        = try("{{${redistribute.protocol_variable}}}", null)
+    route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable = try("{{${redistribute.route_policy_variable}}}", null)
   }]
-  route_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.eigrp.route_policy}"].id, null)
+  route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.eigrp.route_policy}"].id, null)
+  route_policy_id_variable = try("{{${each.value.eigrp.route_policy_variable}}}", null)
 }
 
 resource "sdwan_service_ipv4_acl_feature" "service_ipv4_acl_feature" {
@@ -436,9 +446,10 @@ resource "sdwan_service_lan_vpn_feature" "service_lan_vpn_feature" {
   feature_profile_id = sdwan_service_feature_profile.service_feature_profile[each.value.profile.name].id
   advertise_omp_ipv4s = try(length(each.value.lan_vpn.ipv4_omp_advertise_routes) == 0, true) ? null : [
     for route in each.value.lan_vpn.ipv4_omp_advertise_routes : {
-      protocol          = try(route.protocol, null)
-      protocol_variable = try("{{${route.protocol_variable}}}", null)
-      route_policy_id   = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${route.route_policy}"].id, null)
+      protocol                 = try(route.protocol, null)
+      protocol_variable        = try("{{${route.protocol_variable}}}", null)
+      route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${route.route_policy}"].id, null)
+      route_policy_id_variable = try("{{${route.route_policy_variable}}}", null)
       prefixes = try(route.aggregates != null, false) ? [
         for aggregate in route.aggregates : {
           network_address          = try(aggregate.aggregate_address, null)
@@ -462,9 +473,10 @@ resource "sdwan_service_lan_vpn_feature" "service_lan_vpn_feature" {
   ]
   advertise_omp_ipv6s = try(length(each.value.lan_vpn.ipv6_omp_advertise_routes) == 0, true) ? null : [
     for route in each.value.lan_vpn.ipv6_omp_advertise_routes : {
-      protocol          = try(route.protocol, null)
-      protocol_variable = try("{{${route.protocol_variable}}}", null)
-      route_policy_id   = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${route.route_policy}"].id, null)
+      protocol                 = try(route.protocol, null)
+      protocol_variable        = try("{{${route.protocol_variable}}}", null)
+      route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${route.route_policy}"].id, null)
+      route_policy_id_variable = try("{{${route.route_policy_variable}}}", null)
       prefixes = try(route.aggregates != null, false) ? [
         for aggregate in route.aggregates : {
           prefix          = try(aggregate.aggregate_prefix, null)
@@ -682,44 +694,50 @@ resource "sdwan_service_lan_vpn_feature" "service_lan_vpn_feature" {
   primary_dns_address_ipv6_variable = try("{{${each.value.lan_vpn.ipv6_primary_dns_address_variable}}}", null)
   route_leak_from_global_vpns = try(length(each.value.lan_vpn.route_leaks_from_global) == 0, true) ? null : [
     for leak in each.value.lan_vpn.route_leaks_from_global : {
-      route_protocol          = try(leak.protocol, null)
-      route_protocol_variable = try("{{${leak.protocol_variable}}}", null)
-      route_policy_id         = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      route_protocol           = try(leak.protocol, null)
+      route_protocol_variable  = try("{{${leak.protocol_variable}}}", null)
+      route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      route_policy_id_variable = try("{{${leak.route_policy_variable}}}", null)
       redistributions = try(length(leak.redistributions) == 0, true) ? null : [
         for rd in leak.redistributions : {
-          protocol                 = try(rd.protocol, null)
-          protocol_variable        = try("{{${rd.protocol_variable}}}", null)
-          redistribution_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          protocol                          = try(rd.protocol, null)
+          protocol_variable                 = try("{{${rd.protocol_variable}}}", null)
+          redistribution_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          redistribution_policy_id_variable = try("{{${rd.route_policy_variable}}}", null)
         }
       ]
     }
   ]
   route_leak_to_global_vpns = try(length(each.value.lan_vpn.route_leaks_to_global) == 0, true) ? null : [
     for leak in each.value.lan_vpn.route_leaks_to_global : {
-      route_protocol          = try(leak.protocol, null)
-      route_protocol_variable = try("{{${leak.protocol_variable}}}", null)
-      route_policy_id         = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      route_protocol           = try(leak.protocol, null)
+      route_protocol_variable  = try("{{${leak.protocol_variable}}}", null)
+      route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      route_policy_id_variable = try("{{${leak.route_policy_variable}}}", null)
       redistributions = try(length(leak.redistributions) == 0, true) ? null : [
         for rd in leak.redistributions : {
-          protocol                 = try(rd.protocol, null)
-          protocol_variable        = try("{{${rd.protocol_variable}}}", null)
-          redistribution_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          protocol                          = try(rd.protocol, null)
+          protocol_variable                 = try("{{${rd.protocol_variable}}}", null)
+          redistribution_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          redistribution_policy_id_variable = try("{{${rd.route_policy_variable}}}", null)
         }
       ]
     }
   ]
   route_leak_from_other_services = try(length(each.value.lan_vpn.route_leaks_from_service) == 0, true) ? null : [
     for leak in each.value.lan_vpn.route_leaks_from_service : {
-      source_vpn              = try(leak.source_vpn, null)
-      source_vpn_variable     = try("{{${leak.source_vpn_variable}}}", null)
-      route_protocol          = try(leak.protocol, null)
-      route_protocol_variable = try("{{${leak.protocol_variable}}}", null)
-      route_policy_id         = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      source_vpn               = try(leak.source_vpn, null)
+      source_vpn_variable      = try("{{${leak.source_vpn_variable}}}", null)
+      route_protocol           = try(leak.protocol, null)
+      route_protocol_variable  = try("{{${leak.protocol_variable}}}", null)
+      route_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${leak.route_policy}"].id, null)
+      route_policy_id_variable = try("{{${leak.route_policy_variable}}}", null)
       redistributions = try(length(leak.redistributions) == 0, true) ? null : [
         for rd in leak.redistributions : {
-          protocol                 = try(rd.protocol, null)
-          protocol_variable        = try("{{${rd.protocol_variable}}}", null)
-          redistribution_policy_id = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          protocol                          = try(rd.protocol, null)
+          protocol_variable                 = try("{{${rd.protocol_variable}}}", null)
+          redistribution_policy_id          = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${rd.route_policy}"].id, null)
+          redistribution_policy_id_variable = try("{{${rd.route_policy_variable}}}", null)
         }
       ]
     }
@@ -1791,12 +1809,14 @@ resource "sdwan_service_routing_ospf_feature" "service_routing_ospf_feature" {
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     nat_dia                       = try(redistribute.dia, null)
     nat_dia_variable              = try("{{${redistribute.dia_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
@@ -1896,12 +1916,14 @@ resource "sdwan_service_routing_ospfv3_ipv4_feature" "service_routing_ospfv3_ipv
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     nat_dia                       = try(redistribute.nat_dia, null)
     nat_dia_variable              = try("{{${redistribute.nat_dia_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]
@@ -1998,10 +2020,12 @@ resource "sdwan_service_routing_ospfv3_ipv6_feature" "service_routing_ospfv3_ipv
   spf_maximum_hold_time                              = try(each.value.ospf.spf_maximum_hold_time, null)
   spf_maximum_hold_time_variable                     = try("{{${each.value.ospf.spf_maximum_hold_time_variable}}}", null)
   route_policy_id                                    = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${each.value.ospf.route_policy}"].id, null)
+  route_policy_id_variable                           = try("{{${each.value.ospf.route_policy_variable}}}", null)
   redistributes = try(length(each.value.ospf.redistributes) == 0, true) ? null : [for redistribute in each.value.ospf.redistributes : {
     protocol                      = try(redistribute.protocol, null)
     protocol_variable             = try("{{${redistribute.protocol_variable}}}", null)
     route_policy_id               = try(sdwan_service_route_policy_feature.service_route_policy_feature["${each.value.profile.name}-${redistribute.route_policy}"].id, null)
+    route_policy_id_variable      = try("{{${redistribute.route_policy_variable}}}", null)
     translate_rib_metric          = try(redistribute.translate_rib_metric, null)
     translate_rib_metric_variable = try("{{${redistribute.translate_rib_metric_variable}}}", null)
   }]

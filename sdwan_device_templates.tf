@@ -95,6 +95,7 @@ resource "sdwan_feature_device_template" "feature_device_template" {
         can(each.value.vpn_0_template.bgp_template) ||
         can(each.value.vpn_0_template.ethernet_interface_templates) ||
         can(each.value.vpn_0_template.ethernet_pppoe_interface_templates) ||
+        can(each.value.vpn_0_template.dsl_pppoe_interface_templates) ||
         can(each.value.vpn_0_template.ipsec_interface_templates) ||
         can(each.value.vpn_0_template.svi_interface_templates) ||
         can(each.value.vpn_0_template.secure_internet_gateway_template)) ? null : flatten([
@@ -117,6 +118,11 @@ resource "sdwan_feature_device_template" "feature_device_template" {
             id      = sdwan_vpn_interface_ethernet_pppoe_feature_template.vpn_interface_ethernet_pppoe_feature_template[pit.name].id
             version = sdwan_vpn_interface_ethernet_pppoe_feature_template.vpn_interface_ethernet_pppoe_feature_template[pit.name].version
             type    = "vpn-interface-ethpppoe"
+          }],
+          try(each.value.vpn_0_template.dsl_pppoe_interface_templates, null) == null ? [] : [for pit in try(each.value.vpn_0_template.dsl_pppoe_interface_templates, []) : {
+            id      = sdwan_vpn_interface_dsl_pppoe_feature_template.vpn_interface_dsl_pppoe_feature_template[pit.name].id
+            version = sdwan_vpn_interface_dsl_pppoe_feature_template.vpn_interface_dsl_pppoe_feature_template[pit.name].version
+            type    = "vpn-interface-pppoe"
           }],
           try(each.value.vpn_0_template.ipsec_interface_templates, null) == null ? [] : [for iit in try(each.value.vpn_0_template.ipsec_interface_templates, []) : {
             id      = sdwan_cisco_vpn_interface_ipsec_feature_template.cisco_vpn_interface_ipsec_feature_template[iit.name].id

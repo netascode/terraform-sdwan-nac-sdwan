@@ -1,3 +1,7 @@
+## 1.6.1 (unreleased)
+
+- fix bad handling of missing optional description for sdwan_other_thousandeyes_feature
+
 ## 1.6.0
 
 - **BREAKING CHANGE**: device association, variables and deploy move from `sdwan_configuration_group` / `sdwan_policy_group` to `sdwan_configuration_group_devices` / `sdwan_policy_group_devices` (one per group with routers; provider 0.12.0). An existing state upgrades in place: the new resources adopt the devices already on their groups and deploy only devices that are out of date or whose variables changed

@@ -5,7 +5,7 @@ resource "sdwan_other_thousandeyes_feature" "other_thousandeyes_feature" {
     if try(other.thousandeyes, null) != null
   }
   name               = try(each.value.thousandeyes.name, local.defaults.sdwan.feature_profiles.other_profiles.thousandeyes.name)
-  description        = try(each.value.thousandeyes.description, "")
+  description        = try(each.value.thousandeyes.description, null)
   feature_profile_id = sdwan_other_feature_profile.other_feature_profile[each.value.name].id
   virtual_application = [{
     account_group_token             = try(each.value.thousandeyes.account_group_token_version, null) == null ? try(each.value.thousandeyes.account_group_token, null) : null

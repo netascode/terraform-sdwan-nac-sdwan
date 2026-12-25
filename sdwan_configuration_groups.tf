@@ -309,12 +309,16 @@ locals {
       try(profile.ospf_features, null) == null ? [] : [for ospf_feature in try(profile.ospf_features, []) : [
         sdwan_transport_routing_ospf_feature.transport_routing_ospf_feature["${profile.name}-${ospf_feature.name}"].version
       ]],
+      try(profile.ospfv3_ipv4_features, null) == null ? [] : [for ospfv3_ipv4_feature in try(profile.ospfv3_ipv4_features, []) : [
+        sdwan_transport_routing_ospfv3_ipv4_feature.transport_routing_ospfv3_ipv4_feature["${profile.name}-${ospfv3_ipv4_feature.name}"].version
+      ]],
       try(profile.route_policies, null) == null ? [] : [for route_policy in try(profile.route_policies, []) : [
         sdwan_transport_route_policy_feature.transport_route_policy_feature["${profile.name}-${route_policy.name}"].version
       ]],
       try(profile.wan_vpn, null) == null ? [] : [sdwan_transport_wan_vpn_feature.transport_wan_vpn_feature["${profile.name}-wan_vpn"].version],
       try(profile.wan_vpn.bgp, null) == null ? [] : [sdwan_transport_wan_vpn_feature_associate_routing_bgp_feature.transport_wan_vpn_feature_associate_routing_bgp_feature["${profile.name}-wan_vpn-routing_bgp"].version],
       try(profile.wan_vpn.ospf, null) == null ? [] : [sdwan_transport_wan_vpn_feature_associate_routing_ospf_feature.transport_wan_vpn_feature_associate_routing_ospf_feature["${profile.name}-wan_vpn-routing_ospf"].version],
+      try(profile.wan_vpn.ospfv3_ipv4, null) == null ? [] : [sdwan_transport_wan_vpn_feature_associate_routing_ospfv3_ipv4_feature.transport_wan_vpn_feature_associate_routing_ospfv3_ipv4_feature["${profile.name}-wan_vpn-routing_ospfv3_ipv4"].version],
       try(profile.wan_vpn.cellular_interfaces, null) == null ? [] : [for interface in try(profile.wan_vpn.cellular_interfaces, []) : [
         sdwan_transport_wan_vpn_interface_cellular_feature.transport_wan_vpn_interface_cellular_feature["${profile.name}-wan_vpn-${interface.name}"].version,
         try(interface.ipv4_tracker, null) == null ? [] : [sdwan_transport_wan_vpn_interface_cellular_feature_associate_tracker_feature.transport_wan_vpn_interface_cellular_feature_associate_tracker_feature["${profile.name}-wan_vpn-${interface.name}-tracker"].version],

@@ -7,6 +7,7 @@
 - add WAN VPN DSL IPoE interfaces to the features that can be listed per device tag of a dual device configuration group (`device_tags.features`), so a DSL IPoE interface can be excluded from the other device
 - add support for SIG security feature profile (`sdwan_sig_security_feature_profile`) and SIG feature (`sdwan_sig_feature`)
 - add support for WAN VPN DSL IPoE interfaces (`sdwan_transport_wan_vpn_interface_dsl_ipoe_feature`)
+- add support for transport OSPFv3 IPv4 feature (`sdwan_transport_routing_ospfv3_ipv4_feature`) and its WAN VPN association (`sdwan_transport_wan_vpn_feature_associate_routing_ospfv3_ipv4_feature`), including both in the configuration group versions
 - add support for UX 1.0 ethernet PPPoE interface feature template (`sdwan_vpn_interface_ethernet_pppoe_feature_template`) in the transport side
 - add support for WAN Edge certificate management (`sdwan_wan_edge_certificate_validate` and `sdwan_send_wan_edge_list_to_controllers`). The validity is set by the state that deploys the router; only the global state pushes the WAN edge list, also when SD-WAN Manager reports the controllers out of sync
 - add support for `source_interface` on network hierarchy cflowd collectors (SD-WAN Manager 20.18.1+)
